@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F5F0EB;
+  --bg2: #FFF;
+  --bg3: #F0EBE5;
+  --bg4: #E8E2DB;
+  --card: #FFF;
+  --card2: #F8F5F1;
+  --tx: #1A1A1A;
+  --tx2: #6B6B6B;
+  --tx3: #9E9E9E;
+  --accent: #2D2D2D;
+  --accent2: #1A1A1A;
+  --blue: #007AFF;
+  --green: #34C759;
+  --red: #FF3B30;
+  --sep: rgba(0, 0, 0, .06);
+  --shadow: 0 2px 12px rgba(0, 0, 0, .06);
+  --shadow2: 0 4px 20px rgba(0, 0, 0, .08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme="dark"] {
+  --bg: #1A1A1C;
+  --bg2: #222;
+  --bg3: #2A2A2E;
+  --bg4: #3A3A3C;
+  --card: #2A2A2E;
+  --card2: #1F1F22;
+  --tx: #F5F5F7;
+  --tx2: #AEAEB2;
+  --tx3: #8E8E93;
+  --sep: rgba(255, 255, 255, .08);
+  --accent: #007AFF;
+  --accent2: #0A84FF;
+  --shadow: 0 2px 12px rgba(0, 0, 0, .2);
+  --shadow2: 0 4px 20px rgba(0, 0, 0, .3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideBack {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes modalUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes dotBounce {
+  0%, 100% { transform: translateY(0); opacity: .3; }
+  50% { transform: translateY(-5px); opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, .25); }
+  50% { box-shadow: 0 0 0 20px rgba(0, 122, 255, 0); }
+}
+
+@keyframes textUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes likeHeart {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.3); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* Utility animation classes */
+.animate-fadeIn {
+  animation: fadeIn .35s cubic-bezier(.32, .72, 0, 1);
+}
+
+.animate-slideIn {
+  animation: slideIn .35s cubic-bezier(.32, .72, 0, 1);
+}
+
+.animate-slideBack {
+  animation: slideBack .3s cubic-bezier(.32, .72, 0, 1);
+}
+
+.animate-scaleIn {
+  animation: scaleIn .3s cubic-bezier(.32, .72, 0, 1);
+}
+
+.animate-modalUp {
+  animation: modalUp .4s cubic-bezier(.32, .72, 0, 1);
+}
+
+.animate-logoFloat {
+  animation: logoFloat 3s ease-in-out infinite;
+}
+
+/* Dark mode bubble override */
+[data-theme="dark"] .msg-bubble-mine {
+  color: #1A1A1C;
+}
+
+/* Tab bar glass effect */
+.tab-bar-glass {
+  background: rgba(245, 240, 235, .85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+[data-theme="dark"] .tab-bar-glass {
+  background: rgba(26, 26, 28, .85);
+}
+
+/* Tap highlight */
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Active press */
+.pressable:active {
+  transform: scale(0.97);
+}
+
+.pressable-sm:active {
+  transform: scale(0.95);
+}

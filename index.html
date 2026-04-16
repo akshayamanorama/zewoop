@@ -211,6 +211,15 @@ html,body{height:100%;width:100%;overflow:hidden;font-family:'SF Pro Display','S
 .post-action svg{width:16px;height:16px}
 .post-share{margin-left:auto}
 
+body[data-theme=&quot;dark&quot;]{
+  --bg:#1A1A1C;--bg2:#222;--bg3:#2A2A2E;--bg4:#3A3A3C;
+  --card:#2A2A2E;--card2:#1F1F22;
+  --tx:#F5F5F7;--tx2:#AEAEB2;--tx3:#8E8E93;
+  --sep:rgba(255,255,255,.08);
+  --accent:#F5F5F7;--accent2:#FFF;
+}
+body[data-theme=&quot;dark&quot;] .mb-m{color:#1A1A1C}
+body[data-theme=&quot;dark&quot;] .tb{background:rgba(26,26,28,.85)}
 ::-webkit-scrollbar{display:none}
 </style>
 </head>
@@ -245,7 +254,8 @@ const db={u:{},m:[]};
 
 const autoR={hi:[&quot;\u0928\u092E\u0938\u094D\u0924\u0947!&quot;,&quot;\u0939\u093E\u0901 \u092C\u0924\u093E\u0913&quot;,&quot;\u0905\u091A\u094D\u091B\u093E&quot;,&quot;\u0920\u0940\u0915 \u0939\u0948&quot;,&quot;\u092C\u0939\u0941\u0924 \u0905\u091A\u094D\u091B\u093E!&quot;],ta:[&quot;\u0BB5\u0BA3\u0B95\u0BCD\u0B95\u0BAE\u0BCD!&quot;,&quot;\u0B86\u0BAE\u0BBE&quot;,&quot;\u0BA8\u0BB2\u0BCD\u0BB2\u0BA4\u0BC1&quot;,&quot;\u0B9A\u0BB0\u0BBF&quot;,&quot;\u0BA8\u0BA9\u0BCD\u0BB1\u0BC1!&quot;],te:[&quot;\u0C39\u0C32\u0C4B!&quot;,&quot;\u0C1A\u0C46\u0C2A\u0C4D\u0C2A\u0C02\u0C21\u0C3F&quot;,&quot;\u0C2E\u0C02\u0C1A\u0C3F\u0C26\u0C3F&quot;,&quot;\u0C38\u0C30\u0C47&quot;,&quot;\u0C2C\u0C3E\u0C17\u0C41\u0C02\u0C26\u0C3F!&quot;],kn:[&quot;\u0CA8\u0CAE\u0CB8\u0CCD\u0C95\u0CBE\u0CB0!&quot;,&quot;\u0CB9\u0CCC\u0CA6\u0CC1&quot;,&quot;\u0C92\u0CB3\u0CCD\u0CB3\u0CC6\u0CAF\u0CA6\u0CC1&quot;,&quot;\u0CB8\u0CB0\u0CBF&quot;,&quot;\u0C9A\u0CC6\u0CA8\u0CCD\u0CA8\u0CBE\u0C97\u0CBF\u0CA6\u0CC6!&quot;],mr:[&quot;\u0928\u092E\u0938\u094D\u0915\u093E\u0930!&quot;,&quot;\u0939\u094B&quot;,&quot;\u091B\u093E\u0928&quot;,&quot;\u0920\u0940\u0915 \u0906\u0939\u0947&quot;,&quot;\u0916\u0942\u092A \u091B\u093E\u0928!&quot;],en:[&quot;Hey!&quot;,&quot;Sure&quot;,&quot;Great&quot;,&quot;Okay&quot;,&quot;Nice!&quot;]};
 
-let S={user:null,screen:'login',tab:'chats',chatWith:null,showOrig:{},typing:false,picker:false,pTab:'image'};
+const LS_KEY='weench_v2';
+let S={user:null,screen:'login',tab:'chats',chatWith:null,showOrig:{},typing:false,picker:false,pTab:'image',theme:'light',composing:false,commentsPost:null,notifOpen:false};
 let login={step:'phone',phone:'',otp:'',gen:'',err:'',loading:false};
 let onboard={step:'name',name:'',lang:'en'};
 let chatInp='',chatSending=false,searchQ='';
@@ -278,6 +288,8 @@ const ic={
   chatFill:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;>&lt;path d=&quot;M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v9c0 1.381-1.119 2.5-2.5 2.5h-3.79L12 21l-3.708-4.5H4.498c-1.381 0-2.5-1.119-2.5-2.5v-9z&quot;/>&lt;/svg>',
   users:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4.5&quot;/>&lt;path d=&quot;M3 21c0-4.97 4.03-9 9-9s9 4.03 9 9&quot;/>&lt;/svg>',
   usersFill:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4.5&quot;/>&lt;path d=&quot;M3 21c0-4.97 4.03-9 9-9s9 4.03 9 9&quot;/>&lt;/svg>',
+  compass:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9.5&quot;/>&lt;path d=&quot;M15.5 8.5l-2 5-5 2 2-5 5-2z&quot; stroke-linejoin=&quot;round&quot;/>&lt;/svg>',
+  compassFill:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9.5&quot; fill=&quot;currentColor&quot;/>&lt;path d=&quot;M15.5 8.5l-2 5-5 2 2-5 5-2z&quot; stroke=&quot;#fff&quot; fill=&quot;#fff&quot; stroke-linejoin=&quot;round&quot;/>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;.8&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/>&lt;/svg>',
   compose:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot;>&lt;path d=&quot;M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z&quot;/>&lt;/svg>',
   story:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/>&lt;/svg>',
   storyFill:'&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;>&lt;path d=&quot;M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z&quot;/>&lt;/svg>',
@@ -326,13 +338,25 @@ const posts=[
   {id:'p18',uid:'d2',type:'image',text:'Design process for Weench 2.0 \uD83C\uDFA8',img:'https://picsum.photos/seed/weench9/400/400',ts:Date.now()-122400000,likes:88,comments:16,liked:false},
 ];
 
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify({users:db.u,messages:db.m,posts:posts,stories:stories,userId:S.user?.id,theme:S.theme}))}catch(e){}}
+function hydrate(){try{const raw=localStorage.getItem(LS_KEY);if(!raw)return;const d=JSON.parse(raw);if(d.users)Object.assign(db.u,d.users);if(Array.isArray(d.messages))db.m.splice(0,db.m.length,...d.messages);if(Array.isArray(d.posts)&amp;&amp;d.posts.length)posts.splice(0,posts.length,...d.posts);if(Array.isArray(d.stories)&amp;&amp;d.stories.length)stories.splice(0,stories.length,...d.stories);if(d.theme)S.theme=d.theme;if(d.userId&amp;&amp;db.u[d.userId]){S.user=db.u[d.userId];S.screen=S.user.name?'main':'onboarding'}}catch(e){}}
+function toast(msg){let t=document.getElementById('__toast');if(!t){t=document.createElement('div');t.id='__toast';t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .2s';document.body.appendChild(t)}t.textContent=msg;t.style.opacity='1';clearTimeout(t.__h);t.__h=setTimeout(()=>{t.style.opacity='0'},1800)}
+function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';persist();R()}
+function resendOTP(){login.gen=String(1000+Math.floor(Math.random()*9000));toast('New code sent');R()}
+
 function R(){
+  document.body.setAttribute('data-theme',S.theme||'light');
   if(call.on){renderCall();return}
   if(storyV.on){renderStoryV();return}
   const a=document.getElementById('app');
   if(S.screen==='login')a.innerHTML=rLogin();
   else if(S.screen==='onboarding')a.innerHTML=rOnboard();
-  else if(S.screen==='main'){a.innerHTML=S.chatWith?rChat():rMain()}
+  else if(S.screen==='main'){
+    if(S.commentsPost){a.innerHTML=rComments(S.commentsPost)}
+    else if(S.composing){a.innerHTML=rComposePost()}
+    else if(S.notifOpen){a.innerHTML=rNotifications()}
+    else a.innerHTML=S.chatWith?rChat():rMain();
+  }
   requestAnimationFrame(()=>{const f=document.querySelector('[data-af]');if(f){f.focus();if(f.value)f.setSelectionRange(f.value.length,f.value.length)}});
 }
 
@@ -365,12 +389,13 @@ function rLOTP(){
     ${login.gen?`&lt;div style=&quot;text-align:center;margin-top:12px;padding:12px;background:var(--card);border-radius:14px;box-shadow:var(--shadow)&quot;>&lt;span style=&quot;color:var(--tx3);font-size:12px;font-weight:500&quot;>Demo code&lt;/span>&lt;br>&lt;strong style=&quot;color:var(--tx);letter-spacing:8px;font-size:22px;font-weight:700&quot;>${login.gen}&lt;/strong>&lt;/div>`:''}
     ${login.err?`&lt;p style=&quot;color:var(--red);font-size:13px;margin-top:8px;text-align:center;font-weight:500&quot;>${esc(login.err)}&lt;/p>`:''}
     &lt;div style=&quot;height:12px&quot;>&lt;/div>
-    &lt;button id=&quot;otpBtn&quot; class=&quot;btn btn-primary&quot; onclick=&quot;verifyOTP()&quot; ${!v||login.loading?'disabled':''}>${login.loading?'Verifying...':'Log in'}&lt;/button>`;
+    &lt;button id=&quot;otpBtn&quot; class=&quot;btn btn-primary&quot; onclick=&quot;verifyOTP()&quot; ${!v||login.loading?'disabled':''}>${login.loading?'Verifying...':'Log in'}&lt;/button>
+    &lt;div style=&quot;text-align:center;margin-top:12px&quot;>&lt;button class=&quot;btn-text&quot; onclick=&quot;resendOTP()&quot;>Resend code&lt;/button>&lt;/div>`;
 }
 function updPh(){const b=document.getElementById('phBtn');if(b){b.disabled=login.phone.length&lt;10}}
 function updOtp(){const b=document.getElementById('otpBtn');if(b){b.disabled=login.otp.length!==4}}
 function sendOTP(){if(login.phone.length&lt;10){login.err='Enter a valid number';R();return}login.loading=true;login.err='';R();login.gen=String(1000+Math.floor(Math.random()*9000));setTimeout(()=>{login.loading=false;login.step='otp';R()},400)}
-function verifyOTP(){if(login.otp.length!==4)return;if(login.otp!==login.gen){login.err='Wrong code';R();return}login.loading=true;login.err='';R();setTimeout(()=>{let u=Object.values(db.u).find(x=>x.phone===login.phone);if(!u){u={id:uid(),phone:login.phone,name:null,lang:'en',on:true};db.u[u.id]=u}S.user=u;login.loading=false;S.screen=u.name?'main':'onboarding';if(u.name)S.tab='chats';else onboard={step:'name',name:'',lang:'en'};R()},400)}
+function verifyOTP(){if(login.otp.length!==4)return;if(login.otp!==login.gen){login.err='Wrong code';R();return}login.loading=true;login.err='';R();setTimeout(()=>{let u=Object.values(db.u).find(x=>x.phone===login.phone);if(!u){u={id:uid(),phone:login.phone,name:null,lang:'en',on:true};db.u[u.id]=u}S.user=u;login.loading=false;S.screen=u.name?'main':'onboarding';if(u.name)S.tab='chats';else onboard={step:'name',name:'',lang:'en'};persist();R()},400)}
 
 // ============ ONBOARDING ============
 function rOnboard(){
@@ -398,7 +423,7 @@ function rObL(){
         ${onboard.lang===l.c?ic.chk:ic.unchk}
       &lt;/button>`).join('')}
     &lt;/div>
-    &lt;button class=&quot;btn btn-primary&quot; onclick=&quot;S.user.name=onboard.name.trim();S.user.lang=onboard.lang;db.u[S.user.id]=S.user;S.screen='main';S.tab='chats';R()&quot;>Get started&lt;/button>
+    &lt;button class=&quot;btn btn-primary&quot; onclick=&quot;S.user.name=onboard.name.trim();S.user.lang=onboard.lang;db.u[S.user.id]=S.user;S.screen='main';S.tab='chats';persist();R()&quot;>Get started&lt;/button>
     &lt;button class=&quot;btn btn-secondary&quot; style=&quot;margin-top:8px&quot; onclick=&quot;onboard.step='name';R()&quot;>Back&lt;/button>`;
 }
 
@@ -414,7 +439,7 @@ function rMain(){
 function rTabs(){
   const tabs=[
     {id:'chats',i:ic.chat,fi:ic.chatFill,l:'Messages'},
-    {id:'contacts',i:ic.users,fi:ic.usersFill,l:'People'},
+    {id:'contacts',i:ic.compass,fi:ic.compassFill,l:'People'},
     {id:'profile',i:ic.users,fi:ic.usersFill,l:'Profile'}
   ];
   return`&lt;div class=&quot;tb&quot;>${tabs.map(t=>`&lt;button class=&quot;ti ${S.tab===t.id?'on':''}&quot; onclick=&quot;S.tab='${t.id}';searchQ='';R()&quot;>${S.tab===t.id?t.fi:t.i}&lt;span>${t.l}&lt;/span>&lt;/button>`).join('')}&lt;/div>`;
@@ -437,7 +462,7 @@ function rChatList(){
           &lt;p style=&quot;color:var(--tx2);font-size:14px;line-height:1.5;margin-bottom:24px&quot;>Send messages in your language.&lt;br>They read in theirs.&lt;/p>
           &lt;button class=&quot;btn btn-primary&quot; onclick=&quot;S.picker=true;R()&quot; style=&quot;width:auto;padding:14px 32px;display:inline-block;border-radius:24px;font-size:15px&quot;>Write a message&lt;/button>
         &lt;/div>
-      `:cv.filter(c=>!searchQ||(c.u.name||'').toLowerCase().includes(searchQ.toLowerCase())).map((c,i)=>`
+      `:cv.filter(c=>{if(!searchQ)return true;const q=searchQ.toLowerCase();return(c.u.name||'').toLowerCase().includes(q)||(c.p||'').toLowerCase().includes(q)}).map((c,i)=>`
         &lt;button class=&quot;li&quot; onclick='openChat(${JSON.stringify(c.u).replace(/'/g,&quot;&amp;#39;&quot;)})' style=&quot;animation:fadeIn .3s ${i*.04}s both;border-radius:16px;margin-bottom:2px&quot;>
           &lt;div style=&quot;position:relative&quot;>${avHTML(c.u.name)}${c.u.on?'&lt;div class=&quot;dot&quot;>&lt;/div>':''}&lt;/div>
           &lt;div style=&quot;flex:1;min-width:0&quot;>
@@ -472,86 +497,108 @@ function rPicker(){
 
 function rPeopleFeed(){
   const u=S.user;if(!u)return'';
-  const all=Object.values(db.u).filter(x=>x.id!==u.id&amp;&amp;x.name);
   const storyUsers=stories.filter(s=>s.uid!==u.id).map(s=>({s,u:db.u[s.uid]})).filter(x=>x.u);
-  const mc=db.m.filter(m=>m.s===u.id).length;
-  const filtered=posts.filter(p=>S.pTab==='image'?p.type==='image':S.pTab==='video'?p.type==='video':p.type==='text');
+  const feed=posts.slice().sort((a,b)=>b.ts-a.ts);
   return`&lt;div style=&quot;flex:1;overflow-y:auto&quot;>
-    &lt;!-- Profile header --&gt;
-    &lt;div style=&quot;display:flex;align-items:center;gap:16px;padding:8px 20px 12px&quot;>
-      &lt;div style=&quot;position:relative;flex-shrink:0&quot;>
-        &lt;div style=&quot;width:80px;height:80px;border-radius:40px;background:${avGrad(u.name)};display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.15)&quot;>${(u.name||'?')[0].toUpperCase()}&lt;/div>
+    &lt;!-- Header --&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;padding:8px 20px 10px&quot;>
+      &lt;h1 style=&quot;font-size:28px;font-weight:800;letter-spacing:-.03em&quot;>Discover&lt;/h1>
+      &lt;div style=&quot;display:flex;gap:8px&quot;>
+        &lt;button class=&quot;hdr-b&quot; onclick=&quot;S.notifOpen=true;R()&quot; style=&quot;width:38px;height:38px;background:var(--card);border-radius:19px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--tx2)&quot;>${ic.bell}&lt;/button>
+        &lt;button class=&quot;hdr-b&quot; onclick=&quot;S.composing=true;R()&quot; style=&quot;width:38px;height:38px;background:var(--card);border-radius:19px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--tx2)&quot;>${ic.compose}&lt;/button>
       &lt;/div>
-      &lt;div style=&quot;flex:1;min-width:0&quot;>
-        &lt;h1 style=&quot;font-size:22px;font-weight:800;letter-spacing:-.02em&quot;>${esc(u.name)}&lt;/h1>
-        &lt;p style=&quot;font-size:13px;color:var(--tx3);font-weight:500;margin-top:2px&quot;>@${esc((u.name||'').toLowerCase().replace(/\s/g,''))}&lt;/p>
-        &lt;p style=&quot;font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.4&quot;>Multilingual communicator on Weench \u2728&lt;/p>
-        &lt;div style=&quot;display:flex;gap:6px;margin-top:8px;flex-wrap:wrap&quot;>
-          &lt;span style=&quot;font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg3);color:var(--tx2);font-weight:500&quot;>\uD83C\uDDF3 ${LN[u.lang]||u.lang}&lt;/span>
-          &lt;span style=&quot;font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg3);color:var(--tx2);font-weight:500&quot;>\uD83D\uDCAC chat&lt;/span>
+    &lt;/div>
+
+    &lt;!-- Stories row --&gt;
+    &lt;div class=&quot;story-row&quot;>
+      &lt;div class=&quot;story-item&quot; onclick=&quot;addMyStory()&quot;>
+        &lt;div class=&quot;story-av&quot; style=&quot;background:none;border:2px dashed var(--tx3)&quot;>
+          &lt;div style=&quot;width:53px;height:53px;border-radius:27px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--tx2);font-size:24px;font-weight:300&quot;>+&lt;/div>
         &lt;/div>
+        &lt;span>Your story&lt;/span>
       &lt;/div>
-    &lt;/div>
-
-    &lt;!-- Stats row --&gt;
-    &lt;div class=&quot;pp-stats&quot;>
-      &lt;div class=&quot;pp-stat&quot;>&lt;strong>${mc||posts.length}&lt;/strong>&lt;span>Posts&lt;/span>&lt;/div>
-      &lt;div class=&quot;pp-stat&quot;>&lt;strong>${all.length * 214 + 12}&lt;/strong>&lt;span>Followers&lt;/span>&lt;/div>
-      &lt;div class=&quot;pp-stat&quot;>&lt;strong>${all.length * 142}&lt;/strong>&lt;span>Following&lt;/span>&lt;/div>
-    &lt;/div>
-
-    &lt;!-- Story highlights --&gt;
-    &lt;div class=&quot;story-row&quot; style=&quot;padding-top:8px&quot;>
       ${storyUsers.map((x,i)=>`&lt;div class=&quot;story-item&quot; onclick=&quot;openStory(${i})&quot;>
         &lt;div class=&quot;story-av&quot;>${avHTML(x.u.name)}&lt;/div>
         &lt;span>${esc(x.u.name)}&lt;/span>
       &lt;/div>`).join('')}
-      &lt;div class=&quot;story-item&quot; onclick=&quot;addMyStory()&quot;>
-        &lt;div class=&quot;story-av&quot; style=&quot;background:none;border:2px dashed var(--tx3)&quot;>
-          &lt;div style=&quot;width:53px;height:53px;border-radius:27px;display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:24px;font-weight:300&quot;>+&lt;/div>
-        &lt;/div>
-        &lt;span>New&lt;/span>
-      &lt;/div>
     &lt;/div>
 
-    &lt;div style=&quot;height:.5px;background:var(--sep);margin:4px 20px 12px&quot;>&lt;/div>
+    &lt;div style=&quot;height:.5px;background:var(--sep);margin:6px 20px 8px&quot;>&lt;/div>
 
-    &lt;!-- 3 toggle tabs: Image / Video / Text --&gt;
-    &lt;div class=&quot;ct-tabs&quot;>
-      &lt;button class=&quot;ct-tab ${S.pTab==='image'?'on':''}&quot; onclick=&quot;S.pTab='image';R()&quot;>${ic.grid}&lt;/button>
-      &lt;button class=&quot;ct-tab ${S.pTab==='video'?'on':''}&quot; onclick=&quot;S.pTab='video';R()&quot;>${ic.play}&lt;/button>
-      &lt;button class=&quot;ct-tab ${S.pTab==='text'?'on':''}&quot; onclick=&quot;S.pTab='text';R()&quot;>${ic.textIcon}&lt;/button>
-    &lt;/div>
-
-    &lt;!-- Content --&gt;
-    ${S.pTab==='text'?`&lt;div style=&quot;padding-bottom:8px&quot;>
-      ${filtered.map((p,i)=>{const pu=db.u[p.uid];if(!pu)return'';return`&lt;div class=&quot;post-card&quot; style=&quot;animation-delay:${i*.06}s&quot;>
+    &lt;!-- Social feed: posts from other users --&gt;
+    &lt;div style=&quot;padding:0 0 8px&quot;>
+      ${feed.map((p,i)=>{const pu=db.u[p.uid];if(!pu)return'';return`&lt;div class=&quot;post-card&quot; style=&quot;animation-delay:${Math.min(i*.05,.4)}s&quot;>
         &lt;div class=&quot;post-head&quot;>
           &lt;div style=&quot;position:relative&quot;>${avHTML(pu.name,'av-s')}&lt;/div>
           &lt;div style=&quot;flex:1&quot;>&lt;div class=&quot;post-name&quot;>${esc(pu.name)}&lt;/div>&lt;div class=&quot;post-time&quot;>${ago(p.ts)}&lt;/div>&lt;/div>
           &lt;button class=&quot;hdr-b&quot; style=&quot;padding:4px;color:var(--tx3)&quot;>${ic.more}&lt;/button>
         &lt;/div>
-        &lt;div class=&quot;post-body&quot;>${esc(p.text)}&lt;/div>
+        ${p.img?`&lt;div style=&quot;position:relative;margin:0 -16px 10px;overflow:hidden&quot;>
+          &lt;img src=&quot;${p.img}&quot; alt=&quot;&quot; style=&quot;width:100%;display:block;aspect-ratio:1;object-fit:cover&quot; loading=&quot;lazy&quot;>
+          ${p.type==='video'?`&lt;div style=&quot;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)&quot;>&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;56&quot; height=&quot;56&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;11&quot; fill=&quot;rgba(0,0,0,.45)&quot;/>&lt;polygon points=&quot;10 7.5 17 12 10 16.5&quot; fill=&quot;#fff&quot;/>&lt;/svg>&lt;/div>`:''}
+        &lt;/div>`:''}
+        ${p.text?`&lt;div class=&quot;post-body&quot;>${esc(p.text)}&lt;/div>`:''}
         &lt;div class=&quot;post-actions&quot;>
           &lt;button class=&quot;post-action ${p.liked?'liked':''}&quot; onclick=&quot;toggleLike('${p.id}')&quot;>${p.liked?ic.heartFill:ic.heart}&lt;span>${p.likes}&lt;/span>&lt;/button>
-          &lt;button class=&quot;post-action&quot;>${ic.comment}&lt;span>${p.comments}&lt;/span>&lt;/button>
-          &lt;button class=&quot;post-action post-share&quot;>${ic.share}&lt;span>Share&lt;/span>&lt;/button>
+          &lt;button class=&quot;post-action&quot; onclick=&quot;openComments('${p.id}')&quot;>${ic.comment}&lt;span>${p.comments}&lt;/span>&lt;/button>
+          &lt;button class=&quot;post-action post-share&quot; onclick=&quot;sharePost('${p.id}')&quot;>${ic.share}&lt;span>Share&lt;/span>&lt;/button>
         &lt;/div>
       &lt;/div>`}).join('')}
-      ${filtered.length===0?'&lt;div style=&quot;text-align:center;padding:40px 20px;color:var(--tx3);font-size:14px&quot;>No text posts yet&lt;/div>':''}
-    &lt;/div>`:
-    `&lt;div class=&quot;ct-grid&quot;>
-      ${filtered.map((p,i)=>`&lt;div class=&quot;ct-cell&quot; onclick=&quot;toggleLike('${p.id}')&quot; style=&quot;background:var(--bg4);animation:fadeIn .3s ${i*.04}s both&quot;>
-        ${p.img?`&lt;img src=&quot;${p.img}&quot; alt=&quot;&quot; style=&quot;width:100%;height:100%;object-fit:cover;display:block&quot; loading=&quot;lazy&quot;>`:
-        `&lt;div style=&quot;width:100%;height:100%;background:${p.bg||'var(--bg4)'};display:flex;align-items:center;justify-content:center;padding:8px&quot;>&lt;p style=&quot;font-size:10px;font-weight:600;color:#fff;text-align:center;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.3)&quot;>${esc(p.text)}&lt;/p>&lt;/div>`}
-        ${p.type==='video'?`&lt;div class=&quot;ct-cell-play&quot;>&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;28&quot; height=&quot;28&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;11&quot; fill=&quot;rgba(0,0,0,.45)&quot;/>&lt;polygon points=&quot;10 7.5 17 12 10 16.5&quot; fill=&quot;#fff&quot;/>&lt;/svg>&lt;/div>`:''}
-        ${p.liked?'&lt;div style=&quot;position:absolute;bottom:6px;left:6px&quot;>&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;14&quot; height=&quot;14&quot; fill=&quot;#FF3B30&quot;>&lt;path d=&quot;M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z&quot;/>&lt;/svg>&lt;/div>':''}
-      &lt;/div>`).join('')}
-      ${filtered.length===0?'&lt;div style=&quot;grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--tx3);font-size:14px&quot;>No ${S.pTab} posts yet&lt;/div>':''}
-    &lt;/div>`}
+      ${feed.length===0?'&lt;div style=&quot;text-align:center;padding:40px 20px;color:var(--tx3);font-size:14px&quot;>No posts yet&lt;/div>':''}
+    &lt;/div>
   &lt;/div>`;
 }
-function toggleLike(pid){const p=posts.find(x=>x.id===pid);if(!p)return;p.liked=!p.liked;p.likes+=p.liked?1:-1;R()}
+function toggleLike(pid){const p=posts.find(x=>x.id===pid);if(!p)return;p.liked=!p.liked;p.likes+=p.liked?1:-1;persist();R()}
+function sharePost(pid){const url='https://weench.app/p/'+pid;if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>toast('Link copied!')).catch(()=>{try{prompt('Copy link:',url)}catch(e){}})}else{try{prompt('Copy link:',url)}catch(e){}}}
+
+let composeText='',composeImg='',commentInp='';
+function rComposePost(){
+  return`&lt;div class=&quot;screen screen-modal&quot;>
+    &lt;div class=&quot;hdr&quot;>&lt;button class=&quot;hdr-b&quot; onclick=&quot;S.composing=false;composeText='';composeImg='';R()&quot;>${ic.x}&lt;/button>&lt;h1 style=&quot;flex:1&quot;>New Post&lt;/h1>&lt;button class=&quot;btn-text&quot; onclick=&quot;submitPost()&quot; style=&quot;font-weight:700;color:var(--blue)&quot;>Post&lt;/button>&lt;/div>
+    &lt;div style=&quot;flex:1;overflow-y:auto;padding:16px 20px&quot;>
+      &lt;textarea id=&quot;__cpTxt&quot; placeholder=&quot;What's on your mind?&quot; oninput=&quot;composeText=this.value&quot; style=&quot;width:100%;min-height:120px;padding:14px;background:var(--card);border:1.5px solid var(--sep);border-radius:14px;font-size:15px;font-family:inherit;color:var(--tx);outline:none;resize:vertical;box-shadow:var(--shadow)&quot;>${esc(composeText)}&lt;/textarea>
+      &lt;div style=&quot;height:14px&quot;>&lt;/div>
+      &lt;label style=&quot;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--card);border-radius:12px;cursor:pointer;box-shadow:var(--shadow);font-size:14px;font-weight:600;color:var(--tx)&quot;>
+        ${ic.compose}&lt;span>${composeImg?'Change image':'Add image'}&lt;/span>
+        &lt;input type=&quot;file&quot; accept=&quot;image/*&quot; style=&quot;display:none&quot; onchange=&quot;handleComposeImg(event)&quot;>
+      &lt;/label>
+      ${composeImg?`&lt;div style=&quot;margin-top:14px&quot;>&lt;img src=&quot;${composeImg}&quot; style=&quot;width:100%;border-radius:14px;display:block&quot;>&lt;/div>`:''}
+    &lt;/div>
+  &lt;/div>`;
+}
+function handleComposeImg(e){const f=e.target.files&amp;&amp;e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{composeImg=ev.target.result;R()};r.readAsDataURL(f)}
+function submitPost(){const t=composeText.trim();if(!t&amp;&amp;!composeImg){toast('Add text or image');return}const np={id:uid(),uid:S.user.id,type:composeImg?'image':'text',text:t,img:composeImg||undefined,ts:Date.now(),likes:0,comments:0,liked:false,commentsList:[]};posts.unshift(np);composeText='';composeImg='';S.composing=false;persist();toast('Posted!');R()}
+
+function openComments(pid){S.commentsPost=pid;commentInp='';R()}
+function rComments(pid){
+  const p=posts.find(x=>x.id===pid);if(!p){S.commentsPost=null;return rMain()}
+  if(!p.commentsList)p.commentsList=[];
+  return`&lt;div class=&quot;screen screen-slide&quot;>
+    &lt;div class=&quot;hdr&quot;>&lt;button class=&quot;hdr-b&quot; onclick=&quot;S.commentsPost=null;R()&quot;>${ic.back}&lt;/button>&lt;h1 style=&quot;flex:1&quot;>Comments&lt;/h1>&lt;/div>
+    &lt;div style=&quot;flex:1;overflow-y:auto;padding:8px 16px&quot;>
+      ${p.commentsList.length===0?'&lt;div style=&quot;text-align:center;padding:40px 20px;color:var(--tx3);font-size:14px&quot;>No comments yet. Be the first!&lt;/div>':p.commentsList.map(c=>{const cu=db.u[c.uid]||{name:'?'};return`&lt;div style=&quot;display:flex;gap:10px;padding:10px 4px&quot;>${avHTML(cu.name,'av-xs')}&lt;div style=&quot;flex:1&quot;>&lt;div style=&quot;font-size:13px;font-weight:600&quot;>${esc(cu.name)} &lt;span style=&quot;color:var(--tx3);font-weight:500;font-size:11px;margin-left:6px&quot;>${ago(c.ts)}&lt;/span>&lt;/div>&lt;div style=&quot;font-size:14px;color:var(--tx);margin-top:2px&quot;>${esc(c.text)}&lt;/div>&lt;/div>&lt;/div>`}).join('')}
+    &lt;/div>
+    &lt;div class=&quot;ib&quot;>&lt;input id=&quot;__cmI&quot; placeholder=&quot;Add a comment...&quot; value=&quot;${esc(commentInp)}&quot; oninput=&quot;commentInp=this.value&quot; onkeydown=&quot;if(event.key==='Enter')addComment('${pid}')&quot; data-af>&lt;button class=&quot;send-btn&quot; onclick=&quot;addComment('${pid}')&quot;>${ic.send}&lt;/button>&lt;/div>
+  &lt;/div>`;
+}
+function addComment(pid){const t=commentInp.trim();if(!t)return;const p=posts.find(x=>x.id===pid);if(!p)return;if(!p.commentsList)p.commentsList=[];p.commentsList.push({id:uid(),uid:S.user.id,text:t,ts:Date.now()});p.comments=(p.comments||0)+1;commentInp='';persist();R()}
+
+function rNotifications(){
+  const myPosts=posts.filter(p=>p.uid===S.user.id);
+  const notifs=[];
+  myPosts.forEach(p=>{if(p.commentsList)p.commentsList.forEach(c=>{if(c.uid!==S.user.id){const cu=db.u[c.uid];if(cu)notifs.push({type:'comment',name:cu.name,text:c.text,ts:c.ts,pid:p.id})}})});
+  // Add some fake samples for demo if empty
+  if(notifs.length===0){
+    posts.filter(p=>p.liked).slice(0,3).forEach(p=>{const pu=db.u[p.uid];if(pu)notifs.push({type:'like',name:pu.name,text:'liked your activity',ts:p.ts,pid:p.id})});
+  }
+  notifs.sort((a,b)=>b.ts-a.ts);
+  return`&lt;div class=&quot;screen screen-slide&quot;>
+    &lt;div class=&quot;hdr&quot;>&lt;button class=&quot;hdr-b&quot; onclick=&quot;S.notifOpen=false;R()&quot;>${ic.back}&lt;/button>&lt;h1 style=&quot;flex:1&quot;>Notifications&lt;/h1>&lt;/div>
+    &lt;div style=&quot;flex:1;overflow-y:auto;padding:8px 16px&quot;>
+      ${notifs.length===0?'&lt;div style=&quot;text-align:center;padding:60px 24px&quot;>&lt;div style=&quot;font-size:40px;margin-bottom:12px&quot;>\uD83D\uDD14&lt;/div>&lt;div style=&quot;font-weight:700;font-size:17px&quot;>No new notifications&lt;/div>&lt;div style=&quot;color:var(--tx2);font-size:13px;margin-top:6px&quot;>You\u2019re all caught up!&lt;/div>&lt;/div>':notifs.map(n=>`&lt;div style=&quot;display:flex;gap:12px;align-items:center;padding:12px 8px&quot;>${avHTML(n.name,'av-s')}&lt;div style=&quot;flex:1&quot;>&lt;div style=&quot;font-size:14px&quot;>&lt;strong>${esc(n.name)}&lt;/strong> ${n.type==='like'?'liked your post':'commented: '+esc(n.text)}&lt;/div>&lt;div style=&quot;font-size:11px;color:var(--tx3);margin-top:2px&quot;>${ago(n.ts)}&lt;/div>&lt;/div>&lt;/div>`).join('')}
+    &lt;/div>
+  &lt;/div>`;
+}
 
 function openChat(u){S.chatWith=u;S.picker=false;S.showOrig={};S.typing=false;chatInp='';db.m.forEach(m=>{if(m.s===u.id&amp;&amp;m.r===S.user.id)m.st='read'});R();scrl()}
 
@@ -570,7 +617,7 @@ function rStories(){
       &lt;/button>`}).join('')}
     &lt;/div>`;
 }
-function addMyStory(){const t=prompt('Write your story:');if(!t?.trim())return;const bgs=['linear-gradient(135deg,#007AFF,#5856D6)','linear-gradient(135deg,#FF3B30,#FF9500)','linear-gradient(135deg,#34C759,#007AFF)','linear-gradient(135deg,#AF52DE,#FF2D55)','linear-gradient(135deg,#FF9500,#FFCC00)'];const bg=bgs[Math.floor(Math.random()*bgs.length)];const ex=stories.find(s=>s.uid===S.user.id);const st={id:uid(),text:t.trim(),bg,ts:Date.now()};if(ex)ex.items.push(st);else stories.unshift({uid:S.user.id,items:[st]});R()}
+function addMyStory(){const t=prompt('Write your story:');if(!t?.trim())return;const bgs=['linear-gradient(135deg,#007AFF,#5856D6)','linear-gradient(135deg,#FF3B30,#FF9500)','linear-gradient(135deg,#34C759,#007AFF)','linear-gradient(135deg,#AF52DE,#FF2D55)','linear-gradient(135deg,#FF9500,#FFCC00)'];const bg=bgs[Math.floor(Math.random()*bgs.length)];const ex=stories.find(s=>s.uid===S.user.id);const st={id:uid(),text:t.trim(),bg,ts:Date.now()};if(ex)ex.items.push(st);else stories.unshift({uid:S.user.id,items:[st]});persist();R()}
 function openStory(i){storyV={on:true,ui:i,si:0,prog:0,tmr:null};renderStoryV()}
 function renderStoryV(){
   if(!storyV.on)return;const other=stories.filter(s=>s.uid!==S.user?.id);const sd=other[storyV.ui];if(!sd){closeStory();return}const st=sd.items[storyV.si];if(!st){closeStory();return}const u=db.u[sd.uid];
@@ -624,14 +671,19 @@ function rProfile(){
       &lt;/div>
       &lt;div style=&quot;height:16px&quot;>&lt;/div>
       &lt;div class=&quot;prof-card&quot;>
+        &lt;div class=&quot;prof-item&quot; onclick=&quot;toggleTheme()&quot;>&lt;div>&lt;div style=&quot;font-size:12px;color:var(--tx3);font-weight:500;text-transform:uppercase;letter-spacing:.05em&quot;>Appearance&lt;/div>&lt;div style=&quot;font-size:15px;font-weight:500;margin-top:2px&quot;>Dark mode&lt;/div>&lt;/div>&lt;div style=&quot;width:46px;height:28px;border-radius:14px;background:${S.theme==='dark'?'var(--blue)':'var(--bg4)'};position:relative;transition:background .2s&quot;>&lt;div style=&quot;width:22px;height:22px;border-radius:11px;background:#fff;position:absolute;top:3px;left:${S.theme==='dark'?'21px':'3px'};transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)&quot;>&lt;/div>&lt;/div>&lt;/div>
+      &lt;/div>
+      &lt;div style=&quot;height:16px&quot;>&lt;/div>
+      &lt;div class=&quot;prof-card&quot;>
         &lt;div class=&quot;prof-item&quot; onclick=&quot;doLogout()&quot; style=&quot;color:var(--red)&quot;>&lt;div style=&quot;display:flex;align-items:center;gap:12px&quot;>&lt;div style=&quot;width:20px;height:20px&quot;>${ic.logout}&lt;/div>&lt;span style=&quot;font-weight:600&quot;>Log out&lt;/span>&lt;/div>&lt;/div>
       &lt;/div>
       &lt;div style=&quot;text-align:center;padding:24px;color:var(--tx3);font-size:11px;font-weight:500&quot;>Weench v2.0&lt;/div>
     &lt;/div>`;
 }
-function editName(){const n=prompt('Name:',S.user.name);if(n?.trim().length>=2){S.user.name=n.trim();db.u[S.user.id]=S.user;R()}}
-function editLang(){const c=prompt('Language ('+LANGS.map(l=>l.n).join(', ')+'):',LN[S.user.lang]);if(c){const m=LANGS.find(l=>l.n.toLowerCase()===c.toLowerCase());if(m){S.user.lang=m.c;db.u[S.user.id]=S.user;R()}}}
-function doLogout(){if(!confirm('Log out?'))return;S={user:null,screen:'login',tab:'chats',chatWith:null,showOrig:{},typing:false,picker:false,pTab:'image'};login={step:'phone',phone:'',otp:'',gen:'',err:'',loading:false};R()}
+function editName(){const n=prompt('Name:',S.user.name);if(n?.trim().length>=2){S.user.name=n.trim();db.u[S.user.id]=S.user;persist();R()}}
+function editLang(){const c=prompt('Language ('+LANGS.map(l=>l.n).join(', ')+'):',LN[S.user.lang]);if(c){const m=LANGS.find(l=>l.n.toLowerCase()===c.toLowerCase());if(m){S.user.lang=m.c;db.u[S.user.id]=S.user;persist();R()}}}
+function doLogout(){if(!confirm('Log out?'))return;try{localStorage.removeItem(LS_KEY)}catch(e){}S={user:null,screen:'login',tab:'chats',chatWith:null,showOrig:{},typing:false,picker:false,pTab:'image',theme:S.theme,composing:false,commentsPost:null,notifOpen:false};login={step:'phone',phone:'',otp:'',gen:'',err:'',loading:false};R()}
+function delMsg(id){if(!confirm('Delete this message?'))return;const i=db.m.findIndex(m=>m.id===id);if(i>=0){db.m.splice(i,1);persist();R()}}
 
 // ============ CHAT ============
 function rChat(){
@@ -665,7 +717,7 @@ function rMsg(m){
   const so=S.showOrig[m.id],ht=m.ot!==m.tt&amp;&amp;m.sl!==m.rl;
   let dt=m.mine?m.ot:(so?m.ot:(m.tt||m.ot));
   return`&lt;div class=&quot;mr&quot; style=&quot;justify-content:${m.mine?'flex-end':'flex-start'}&quot;>
-    &lt;div class=&quot;mb ${m.mine?'mb-m':'mb-o'}&quot; ${!m.mine&amp;&amp;ht?`onclick=&quot;togO('${m.id}')&quot; style=&quot;cursor:pointer&quot;`:''}>
+    &lt;div class=&quot;mb ${m.mine?'mb-m':'mb-o'}&quot; ${m.mine?`ondblclick=&quot;delMsg('${m.id}')&quot;`:''} ${!m.mine&amp;&amp;ht?`onclick=&quot;togO('${m.id}')&quot; style=&quot;cursor:pointer&quot;`:''}>
       &lt;div>${esc(dt)}&lt;/div>
       &lt;div class=&quot;mb-t&quot;>
         ${!m.mine&amp;&amp;ht?`&lt;span style=&quot;cursor:pointer;text-decoration:underline;opacity:.6;font-weight:500&quot;>${so?'translated':'original'}&lt;/span>`:''}
@@ -683,16 +735,17 @@ async function doSend(){
   const ml=S.user.lang,tl=S.chatWith.lang;
   let v=t;if(ml!==tl){try{v=await tr(t,ml,tl)}catch(e){}}
   db.m.push({id:uid(),s:S.user.id,r:S.chatWith.id,ot:t,tt:v,sl:ml,rl:tl,ts:new Date().toISOString(),st:'delivered'});
-  chatInp='';chatSending=false;R();scrl();
+  chatInp='';chatSending=false;persist();R();scrl();
   setTimeout(()=>{const i=document.getElementById('cI');if(i)i.focus()},50);
   if(S.chatWith.id.startsWith('d')){const rl=S.chatWith.lang;
     setTimeout(async()=>{S.typing=true;R();scrl();await new Promise(r=>setTimeout(r,600+Math.random()*1000));
     const rps=autoR[rl]||autoR.en;const rt=rps[Math.floor(Math.random()*rps.length)];
     let rv=rt;if(rl!==ml){try{rv=await tr(rt,rl,ml)}catch(e){}}
     db.m.push({id:uid(),s:S.chatWith.id,r:S.user.id,ot:rt,tt:rv,sl:rl,rl:ml,ts:new Date().toISOString(),st:'read'});
-    S.typing=false;R();scrl()},800+Math.random()*1500)}
+    S.typing=false;persist();R();scrl()},800+Math.random()*1500)}
 }
 
+hydrate();
 R();
 </script>
 </body>
