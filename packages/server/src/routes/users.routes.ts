@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { eq, ilike, ne, or, and } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
+import { sanitize, escapeIlike } from '../services/sanitize.js';
 
 export default async function usersRoutes(fastify: FastifyInstance) {
   // All routes require authentication
@@ -41,13 +42,14 @@ export default async function usersRoutes(fastify: FastifyInstance) {
 
     const updates: Record<string, unknown> = {};
     if (name !== undefined) {
-      if (name.length > 50) {
+      const sanitizedName = sanitize(name);
+      if (sanitizedName.length > 50) {
         return reply.code(400).send({ success: false, error: 'Name must be 50 characters or less' });
       }
-      updates.name = name;
+      updates.name = sanitizedName;
     }
     if (language !== undefined) updates.language = language;
-    if (bio !== undefined) updates.bio = bio;
+    if (bio !== undefined) updates.bio = sanitize(bio);
     if (avatarUrl !== undefined) updates.avatarUrl = avatarUrl;
 
     if (Object.keys(updates).length === 0) {
@@ -79,10 +81,11 @@ export default async function usersRoutes(fastify: FastifyInstance) {
     const conditions = [ne(users.id, request.user.sub)];
 
     if (search) {
+      const escaped = escapeIlike(search);
       conditions.push(
         or(
-          ilike(users.name, `%${search}%`),
-          ilike(users.phone, `%${search}%`),
+          ilike(users.name, `%${escaped}%`),
+          ilike(users.phone, `%${escaped}%`),
         )!,
       );
     }

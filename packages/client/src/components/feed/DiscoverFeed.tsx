@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Bell, Edit } from 'lucide-react';
 import { Header, HeaderButton } from '@/components/layout/Header';
+import { Spinner } from '@/components/common/Spinner';
 import { StoryRow } from './StoryRow';
 import { StoryViewer } from './StoryViewer';
 import { PostCard } from './PostCard';
@@ -21,16 +22,20 @@ export function DiscoverFeed() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [storyViewIndex, setStoryViewIndex] = useState<number | null>(null);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
-    getPosts()
-      .then((res) => setPosts(res.posts))
-      .catch(() => {});
-    getStories()
-      .then(setStories)
-      .catch(() => {});
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      getPosts().then((res) => setPosts(res.posts)),
+      getStories().then(setStories),
+    ])
+      .catch(() => setError('Failed to load feed'))
+      .finally(() => setLoading(false));
   }, [setPosts, setStories]);
 
   return (
@@ -60,6 +65,13 @@ export function DiscoverFeed() {
       />
 
       <div className="flex-1 overflow-auto">
+        {loading ? (
+          <Spinner />
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center py-16 gap-2">
+            <p className="text-sm" style={{ color: 'var(--red)' }}>{error}</p>
+          </div>
+        ) : <>
         {/* Stories */}
         <StoryRow
           stories={stories}
@@ -94,6 +106,7 @@ export function DiscoverFeed() {
 
         {/* Bottom spacer */}
         <div className="h-4" />
+        </>}
       </div>
 
       {/* Modals */}

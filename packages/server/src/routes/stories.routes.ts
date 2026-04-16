@@ -3,6 +3,7 @@ import { gt, eq, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
 import { stories, users } from '../db/schema.js';
+import { sanitize } from '../services/sanitize.js';
 
 export default async function storiesRoutes(fastify: FastifyInstance) {
   fastify.addHook('onRequest', fastify.authenticate);
@@ -61,7 +62,7 @@ export default async function storiesRoutes(fastify: FastifyInstance) {
       .values({
         id: uuidv4(),
         userId,
-        text: text || null,
+        text: text ? sanitize(text) : null,
         imageUrl: imageUrl || null,
         bgGradient: bgGradient || null,
         createdAt: now,

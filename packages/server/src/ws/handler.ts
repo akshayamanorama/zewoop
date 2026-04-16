@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { WebSocket } from '@fastify/websocket';
+import type { Server as SocketIOServer, Socket } from 'socket.io';
 import { eq, and, sql } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
@@ -9,24 +9,27 @@ import {
   setUserOnline,
   setUserOffline,
 } from '../services/otp.service.js';
-import type { ClientEvent, ServerEvent } from './events.js';
 
-// In-memory socket map: userId → WebSocket
-const sockets = new Map<string, WebSocket>();
+// In-memory socket map: userId → Socket
+const sockets = new Map<string, Socket>();
+
+// Store the io instance for use in routes
+let ioInstance: SocketIOServer | null = null;
 
 // ─── Broadcast helpers ───────────────────────────────────────────────
 
-function sendToUser(userId: string, event: ServerEvent): void {
+function sendToUser(userId: string, event: string, data: unknown): void {
   const socket = sockets.get(userId);
-  if (socket && socket.readyState === 1) {
-    socket.send(JSON.stringify(event));
+  if (socket && socket.connected) {
+    socket.emit(event, data);
   }
 }
 
 export function broadcastToConversation(
   conversationId: string,
   excludeUserId: string,
-  event: ServerEvent,
+  event: string,
+  data: unknown,
 ): void {
   // Look up members and send to each (except sender)
   db.select({ userId: conversationMembers.userId })
@@ -35,7 +38,7 @@ export function broadcastToConversation(
     .then((members) => {
       for (const member of members) {
         if (member.userId !== excludeUserId) {
-          sendToUser(member.userId, event);
+          sendToUser(member.userId, event, data);
         }
       }
     })
@@ -44,34 +47,38 @@ export function broadcastToConversation(
     });
 }
 
-// ─── WebSocket registration ──────────────────────────────────────────
+export function getIO(): SocketIOServer | null {
+  return ioInstance;
+}
 
-export async function registerWebSocket(fastify: FastifyInstance): Promise<void> {
-  fastify.get('/ws', { websocket: true }, async (socket, request) => {
-    // Extract token from query params
-    const url = new URL(request.url, `http://${request.headers.host}`);
-    const token = url.searchParams.get('token');
+// ─── Socket.IO registration ─────────────────────────────────────────
 
+export function registerSocketIO(io: SocketIOServer, fastify: FastifyInstance): void {
+  ioInstance = io;
+
+  // Auth middleware: verify JWT from handshake
+  io.use(async (socket, next) => {
+    const token = socket.handshake.auth.token as string | undefined;
     if (!token) {
-      socket.send(JSON.stringify({ type: 'error', data: { message: 'Token required' } }));
-      socket.close(4001, 'Token required');
-      return;
+      return next(new Error('Token required'));
     }
 
-    // Verify JWT
-    let userId: string;
     try {
       const payload = fastify.jwt.verify<{ sub: string }>(token);
-      userId = payload.sub;
+      (socket as Socket & { userId: string }).userId = payload.sub;
+      next();
     } catch {
-      socket.send(JSON.stringify({ type: 'error', data: { message: 'Invalid token' } }));
-      socket.close(4001, 'Invalid token');
-      return;
+      next(new Error('Invalid token'));
     }
+  });
 
-    // Register socket
+  io.on('connection', async (socket) => {
+    const userId = (socket as Socket & { userId: string }).userId;
+
+    // Register socket and join user's room
     sockets.set(userId, socket);
-    await setUserOnline(userId, `ws-${userId}`);
+    socket.join(userId);
+    await setUserOnline(userId, socket.id);
 
     // Set user online in DB
     await db
@@ -84,25 +91,44 @@ export async function registerWebSocket(fastify: FastifyInstance): Promise<void>
 
     console.log(`[WS] User ${userId} connected`);
 
-    // ─── Message handler ─────────────────────────────────────────
-    socket.on('message', async (rawData: Buffer | string) => {
+    // ─── Event handlers ─────────────────────────────────────────
+    socket.on('message:send', async (data: { conversationId: string; text: string; imageUrl?: string }) => {
       try {
-        const event = JSON.parse(rawData.toString()) as ClientEvent;
-        await handleEvent(fastify, userId, event);
+        await handleMessageSend(userId, data);
       } catch (err) {
-        console.error('[WS] Message parse error:', err);
-        socket.send(
-          JSON.stringify({ type: 'error', data: { message: 'Invalid message format' } }),
-        );
+        console.error('[WS] message:send error:', err);
+        socket.emit('error', { message: 'Failed to send message' });
       }
     });
 
+    socket.on('message:read', async (data: { conversationId: string; messageId: string }) => {
+      try {
+        await handleMessageRead(userId, data);
+      } catch (err) {
+        console.error('[WS] message:read error:', err);
+      }
+    });
+
+    socket.on('typing:start', async (data: { conversationId: string }) => {
+      await handleTyping(userId, 'typing:start', data);
+    });
+
+    socket.on('typing:stop', async (data: { conversationId: string }) => {
+      await handleTyping(userId, 'typing:stop', data);
+    });
+
+    socket.on('presence:ping', async () => {
+      await db
+        .update(users)
+        .set({ lastSeen: new Date() })
+        .where(eq(users.id, userId));
+    });
+
     // ─── Disconnect handler ──────────────────────────────────────
-    socket.on('close', async () => {
+    socket.on('disconnect', async () => {
       sockets.delete(userId);
       await setUserOffline(userId);
 
-      // Set offline + lastSeen
       await db
         .update(users)
         .set({ isOnline: false, lastSeen: new Date() })
@@ -111,40 +137,10 @@ export async function registerWebSocket(fastify: FastifyInstance): Promise<void>
       broadcastPresence(userId, false);
       console.log(`[WS] User ${userId} disconnected`);
     });
-
-    socket.on('error', (err: Error) => {
-      console.error(`[WS] Socket error for ${userId}:`, err);
-    });
   });
 }
 
-// ─── Event handler ───────────────────────────────────────────────────
-
-async function handleEvent(
-  fastify: FastifyInstance,
-  userId: string,
-  event: ClientEvent,
-): Promise<void> {
-  switch (event.type) {
-    case 'message:send':
-      await handleMessageSend(userId, event.data);
-      break;
-    case 'message:read':
-      await handleMessageRead(userId, event.data);
-      break;
-    case 'typing:start':
-    case 'typing:stop':
-      await handleTyping(userId, event.type, event.data);
-      break;
-    case 'presence:ping':
-      // Just keep connection alive, update lastSeen
-      await db
-        .update(users)
-        .set({ lastSeen: new Date() })
-        .where(eq(users.id, userId));
-      break;
-  }
-}
+// ─── Event handlers ─────────────────────────────────────────────────
 
 async function handleMessageSend(
   userId: string,
@@ -165,7 +161,7 @@ async function handleMessageSend(
     .limit(1);
 
   if (!membership) {
-    sendToUser(userId, { type: 'error', data: { message: 'Not a member of this conversation' } });
+    sendToUser(userId, 'error', { message: 'Not a member of this conversation' });
     return;
   }
 
@@ -215,17 +211,13 @@ async function handleMessageSend(
     })
     .returning();
 
+  const messageData = { ...message, senderName: sender?.name || '' };
+
   // Send back to sender (confirmation)
-  sendToUser(userId, {
-    type: 'message:new',
-    data: { ...message, senderName: sender?.name || '' },
-  });
+  sendToUser(userId, 'message:new', messageData);
 
   // Broadcast to other members
-  broadcastToConversation(conversationId, userId, {
-    type: 'message:new',
-    data: { ...message, senderName: sender?.name || '' },
-  });
+  broadcastToConversation(conversationId, userId, 'message:new', messageData);
 }
 
 async function handleMessageRead(
@@ -241,9 +233,10 @@ async function handleMessageRead(
     .where(eq(messages.id, messageId));
 
   // Notify sender
-  broadcastToConversation(conversationId, userId, {
-    type: 'message:read',
-    data: { conversationId, messageId, readBy: userId },
+  broadcastToConversation(conversationId, userId, 'message:read', {
+    conversationId,
+    messageId,
+    readBy: userId,
   });
 }
 
@@ -258,30 +251,23 @@ async function handleTyping(
     .where(eq(users.id, userId))
     .limit(1);
 
-  broadcastToConversation(data.conversationId, userId, {
-    type,
-    data: {
-      conversationId: data.conversationId,
-      userId,
-      userName: user?.name || '',
-    },
+  broadcastToConversation(data.conversationId, userId, type, {
+    conversationId: data.conversationId,
+    userId,
+    userName: user?.name || '',
   });
 }
 
 function broadcastPresence(userId: string, isOnline: boolean): void {
-  // Broadcast to all connected sockets
-  const event: ServerEvent = {
-    type: 'presence:update',
-    data: {
-      userId,
-      isOnline,
-      lastSeen: isOnline ? undefined : new Date(),
-    },
+  const data = {
+    userId,
+    isOnline,
+    lastSeen: isOnline ? undefined : new Date(),
   };
 
   for (const [uid, socket] of sockets) {
-    if (uid !== userId && socket.readyState === 1) {
-      socket.send(JSON.stringify(event));
+    if (uid !== userId && socket.connected) {
+      socket.emit('presence:update', data);
     }
   }
 }

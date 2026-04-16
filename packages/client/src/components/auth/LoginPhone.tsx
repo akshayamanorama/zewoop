@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/common/Button';
 import { sendOTP } from '@/utils/api';
 import { useToast } from '@/components/common/Toast';
@@ -98,6 +98,14 @@ export function LoginPhone() {
         >
           Continue
         </Button>
+
+        <Link
+          to="/forgot-password"
+          className="mt-4 text-sm font-medium no-underline"
+          style={{ color: 'var(--tx3)' }}
+        >
+          Forgot password?
+        </Link>
       </div>
     </div>
   );

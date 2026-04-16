@@ -68,12 +68,18 @@ export function ChatView() {
     }
   };
 
+  const isTypingRef = useRef(false);
+
   const handleInputChange = (value: string) => {
     setInput(value);
     if (conversationId) {
-      startTyping(conversationId);
+      if (!isTypingRef.current) {
+        isTypingRef.current = true;
+        startTyping(conversationId);
+      }
       clearTimeout(typingTimerRef.current);
       typingTimerRef.current = setTimeout(() => {
+        isTypingRef.current = false;
         stopTyping(conversationId);
       }, 2000);
     }

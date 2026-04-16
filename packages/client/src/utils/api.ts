@@ -37,10 +37,10 @@ api.interceptors.response.use(
 
 // Auth
 export const sendOTP = (phone: string) =>
-  api.post<OTPResponse>('/auth/otp', { phone }).then((r) => r.data);
+  api.post<OTPResponse>('/auth/send-otp', { phone }).then((r) => r.data);
 
 export const verifyOTP = (phone: string, code: string) =>
-  api.post<AuthResponse>('/auth/verify', { phone, code }).then((r) => r.data);
+  api.post<AuthResponse>('/auth/verify-otp', { phone, code }).then((r) => r.data);
 
 export const refreshToken = () =>
   api
@@ -91,7 +91,7 @@ export const getPosts = (cursor?: string) =>
     .then((r) => r.data);
 
 export const createPost = (data: {
-  caption: string;
+  text: string;
   type: string;
   imageUrl?: string;
 }) => api.post<Post>('/posts', data).then((r) => r.data);
@@ -132,10 +132,14 @@ export const createStory = (data: {
 export const uploadImage = async (file: File): Promise<string> => {
   const formData = new FormData();
   formData.append('file', file);
-  const { data } = await api.post<{ url: string }>('/upload', formData, {
+  const { data } = await api.post<{ url: string }>('/uploads/image', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
   return data.url;
 };
+
+// Password reset
+export const requestPasswordReset = (email: string) =>
+  api.post('/auth/forgot-password', { email }).then((r) => r.data);
 
 export default api;

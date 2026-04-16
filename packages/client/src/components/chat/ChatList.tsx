@@ -4,6 +4,7 @@ import { Edit, MessageSquare } from 'lucide-react';
 import { Header, HeaderButton } from '@/components/layout/Header';
 import { SearchBar } from '@/components/common/SearchBar';
 import { Avatar } from '@/components/common/Avatar';
+import { Spinner } from '@/components/common/Spinner';
 import { ContactPicker } from './ContactPicker';
 import { useChatStore } from '@/stores/chatStore';
 import { getConversations } from '@/utils/api';
@@ -13,15 +14,20 @@ import { formatTime } from '@/utils/time';
 export function ChatList() {
   const [search, setSearch] = useState('');
   const [showPicker, setShowPicker] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const conversations = useChatStore((s) => s.conversations);
   const setConversations = useChatStore((s) => s.setConversations);
   const userId = useAuthStore((s) => s.user?.id);
   const navigate = useNavigate();
 
   useEffect(() => {
+    setLoading(true);
+    setError(null);
     getConversations()
       .then(setConversations)
-      .catch(() => {});
+      .catch(() => setError('Failed to load conversations'))
+      .finally(() => setLoading(false));
   }, [setConversations]);
 
   const filtered = conversations.filter((conv) => {
@@ -48,7 +54,27 @@ export function ChatList() {
       />
 
       <div className="flex-1 overflow-auto">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <Spinner />
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-2">
+            <p className="text-sm" style={{ color: 'var(--red)' }}>{error}</p>
+            <button
+              onClick={() => {
+                setLoading(true);
+                setError(null);
+                getConversations()
+                  .then(setConversations)
+                  .catch(() => setError('Failed to load conversations'))
+                  .finally(() => setLoading(false));
+              }}
+              className="text-sm font-semibold border-none bg-transparent cursor-pointer"
+              style={{ color: 'var(--blue)' }}
+            >
+              Retry
+            </button>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center"

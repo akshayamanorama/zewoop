@@ -2,14 +2,22 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
-import websocket from '@fastify/websocket';
+import rateLimit from '@fastify/rate-limit';
+import helmet from '@fastify/helmet';
+import { Server as SocketIOServer } from 'socket.io';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './config.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    io: SocketIOServer;
+  }
+}
 import authPlugin from './plugins/auth.js';
 import { closeDb } from './db/index.js';
 import { redis } from './services/otp.service.js';
-import { registerWebSocket } from './ws/handler.js';
+import { registerSocketIO } from './ws/handler.js';
 
 // Route imports
 import authRoutes from './routes/auth.routes.js';
@@ -35,6 +43,15 @@ async function main() {
     credentials: true,
   });
 
+  await fastify.register(helmet, {
+    contentSecurityPolicy: false, // Let the client handle CSP
+  });
+
+  await fastify.register(rateLimit, {
+    max: 100,
+    timeWindow: '1 minute',
+  });
+
   await fastify.register(authPlugin);
 
   await fastify.register(multipart, {
@@ -54,8 +71,6 @@ async function main() {
     decorateReply: false,
   });
 
-  await fastify.register(websocket);
-
   // ─── Routes ──────────────────────────────────────────────────────
   await fastify.register(authRoutes, { prefix: '/api' });
   await fastify.register(usersRoutes, { prefix: '/api' });
@@ -63,9 +78,6 @@ async function main() {
   await fastify.register(postsRoutes, { prefix: '/api' });
   await fastify.register(storiesRoutes, { prefix: '/api' });
   await fastify.register(uploadsRoutes, { prefix: '/api' });
-
-  // ─── WebSocket ───────────────────────────────────────────────────
-  await registerWebSocket(fastify);
 
   // ─── Serve client in production ──────────────────────────────────
   if (config.isProd && existsSync(config.clientDistDir)) {
@@ -77,7 +89,7 @@ async function main() {
 
     // SPA fallback: serve index.html for non-API routes
     fastify.setNotFoundHandler(async (request, reply) => {
-      if (request.url.startsWith('/api/') || request.url.startsWith('/ws') || request.url.startsWith('/uploads/')) {
+      if (request.url.startsWith('/api/') || request.url.startsWith('/socket.io') || request.url.startsWith('/uploads/')) {
         return reply.code(404).send({ success: false, error: 'Not found' });
       }
       return reply.sendFile('index.html', config.clientDistDir);
@@ -88,7 +100,8 @@ async function main() {
     });
   }
 
-  // ─── Health check ────────────────────────────────────────────────
+  // ─── Health check (unauthenticated) ──────────────────────────────
+  fastify.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
   fastify.get('/api/health', async () => {
     return { success: true, data: { status: 'ok', timestamp: new Date().toISOString() } };
   });
@@ -110,6 +123,19 @@ async function main() {
     console.log(`\n  Weench server running on http://localhost:${config.port}`);
     console.log(`  Environment: ${config.nodeEnv}`);
     console.log(`  OTP provider: ${config.otpProvider}\n`);
+
+    // ─── Socket.IO ───────────────────────────────────────────────
+    const io = new SocketIOServer(fastify.server, {
+      cors: {
+        origin: config.isDev ? true : config.clientUrl,
+        credentials: true,
+      },
+    });
+
+    // Make io accessible via fastify decorator for routes
+    fastify.decorate('io', io);
+
+    registerSocketIO(io, fastify);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

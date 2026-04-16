@@ -3,6 +3,7 @@ import { eq, and, desc, lt, sql } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
 import { posts, likes, comments, users } from '../db/schema.js';
+import { sanitize } from '../services/sanitize.js';
 
 export default async function postsRoutes(fastify: FastifyInstance) {
   fastify.addHook('onRequest', fastify.authenticate);
@@ -75,13 +76,15 @@ export default async function postsRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ success: false, error: 'Text or image is required' });
     }
 
+    const sanitizedText = text ? sanitize(text) : null;
+
     const [post] = await db
       .insert(posts)
       .values({
         id: uuidv4(),
         userId,
         type,
-        text: text || null,
+        text: sanitizedText,
         imageUrl: imageUrl || null,
       })
       .returning();
@@ -217,9 +220,10 @@ export default async function postsRoutes(fastify: FastifyInstance) {
       return reply.code(404).send({ success: false, error: 'Post not found' });
     }
 
+    const sanitizedText = sanitize(text);
     const [comment] = await db
       .insert(comments)
-      .values({ id: uuidv4(), postId, userId, text })
+      .values({ id: uuidv4(), postId, userId, text: sanitizedText })
       .returning();
 
     // Increment comment count

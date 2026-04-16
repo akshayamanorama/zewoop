@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Avatar } from '@/components/common/Avatar';
+import { Spinner } from '@/components/common/Spinner';
 import { SettingsCard } from './SettingsCard';
 import { useAuthStore } from '@/stores/authStore';
 import { updateMe } from '@/utils/api';
@@ -49,7 +50,7 @@ export function ProfilePage() {
     navigate('/login', { replace: true });
   };
 
-  if (!user) return null;
+  if (!user) return <Spinner />;
 
   return (
     <div className="flex flex-col h-full animate-fadeIn" style={{ background: 'var(--bg)' }}>

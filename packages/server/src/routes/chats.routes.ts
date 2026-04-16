@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { eq, and, desc, lt, sql, inArray } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
+import { sanitize } from '../services/sanitize.js';
 import {
   conversations,
   conversationMembers,
@@ -274,8 +275,9 @@ export default async function chatsRoutes(fastify: FastifyInstance) {
       targetLang = otherUser?.language || 'en';
     }
 
-    // Translate
-    const translatedText = text ? await translate(text, sourceLang, targetLang) : null;
+    // Sanitize and translate
+    const sanitizedText = text ? sanitize(text) : '';
+    const translatedText = sanitizedText ? await translate(sanitizedText, sourceLang, targetLang) : null;
 
     // Store message
     const msgId = uuidv4();
@@ -285,7 +287,7 @@ export default async function chatsRoutes(fastify: FastifyInstance) {
         id: msgId,
         conversationId: convId,
         senderId: userId,
-        originalText: text || '',
+        originalText: sanitizedText,
         translatedText,
         sourceLang,
         targetLang,
@@ -294,13 +296,10 @@ export default async function chatsRoutes(fastify: FastifyInstance) {
       })
       .returning();
 
-    // Broadcast via WebSocket
-    broadcastToConversation(convId, userId, {
-      type: 'message:new',
-      data: {
-        ...message,
-        senderName: sender?.name || '',
-      },
+    // Broadcast via WebSocket (Socket.IO)
+    broadcastToConversation(convId, userId, 'message:new', {
+      ...message,
+      senderName: sender?.name || '',
     });
 
     return { success: true, data: message };
